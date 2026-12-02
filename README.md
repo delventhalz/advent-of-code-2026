@@ -19,6 +19,8 @@ I am just copying some blank [template](./template) files and running them with
 ```
 cp -r template my-solution
 cd my-solution
+open ./main.go
+open ./input.txt
 go run .
 ```
 
