@@ -12,17 +12,24 @@ so this is a good excuse to get a bit more practice in.
 
 ## Usage
 
-Might eventually add a stub-file generator and some other utilities, but for now
-I am just copying some blank [template](./template) files and running them with
-`go run`.
+Easiest thing to do is to just copy the blank [template](./template) files and
+run them with `go run`.
 
 ```
 cp -r template my-solution
 cd my-solution
-open ./main.go
-open ./input.txt
 go run .
 ```
+
+But I also wrote a simple runner which prompts for a name for the solution
+directory, copies the files, opens them, and starts a timer.
+
+```
+./start
+```
+
+You will still need to open a new terminal and use `go run .` to actually run
+the new files.
 
 ## Leaderboard
 

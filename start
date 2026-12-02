@@ -1,0 +1,43 @@
+#! /bin/bash
+
+# A simple Advent of Code runner for Go.
+#
+#   - Prompts for a name for the solution directory
+#   - Creates the named directory and copies the template code into it
+#   - Starts a timer
+#   - Prompts to either run the code or stop the timer
+
+solution_path=""
+read -p "Enter name for solution directory: (my-solution)" solution_path
+
+if [[ -z $solution_path ]]; then
+    solution_path="my-solution"
+fi
+
+cp -r template $solution_path
+cd $solution_path
+
+open main.go
+sleep 1
+open input.txt
+
+start="$(date +%s)"
+elapsed="0"
+
+while true; do
+    clear
+
+    elapsed="$(($(date +%s) - $start))"
+    echo "Elapsed time: $(date -u -r $elapsed +%T)"
+    echo ""
+
+    command=""
+    echo
+    read -n 1 -t 1 -p "Q to stop:" command
+
+    if [[ $command == "q" || "$command" == "Q" ]]; then
+        exit 0
+    fi
+done
+
+cd -
