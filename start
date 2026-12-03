@@ -5,7 +5,7 @@
 #   - Prompts for a name for the solution directory
 #   - Creates the named directory and copies the template code into it
 #   - Starts a timer
-#   - Prompts to either run the code or stop the timer
+#   - Prompts to either run the code or quit
 
 solution_path=""
 read -p "Enter name for solution directory: (my-solution)" solution_path
@@ -25,17 +25,16 @@ start="$(date +%s)"
 elapsed="0"
 
 while true; do
-    clear
-
     elapsed="$(($(date +%s) - $start))"
-    echo "Elapsed time: $(date -u -r $elapsed +%T)"
-    echo ""
+    echo -ne "\r$(date -u -r $elapsed +%T) | Choose [r]un or [q]uit: (run)"
 
-    command=""
-    echo
-    read -n 1 -t 1 -p "Q to stop:" command
+    command="UNSET"
+    read -n 1 -t 1 command
 
-    if [[ $command == "q" || "$command" == "Q" ]]; then
+    if [[ -z $command || $command == "r" || $command == "R" ]]; then
+        go run .
+        echo ""
+    elif [[ $command == "q" || "$command" == "Q" ]]; then
         exit 0
     fi
 done

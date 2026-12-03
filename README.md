@@ -21,15 +21,12 @@ cd my-solution
 go run .
 ```
 
-But I also wrote a simple runner which prompts for a name for the solution
-directory, copies the files, opens them, and starts a timer.
+I'm also working on a simple bash runner which automatically creates the
+solution directory, kicks off a timer, and repeatedly runs Go.
 
 ```
 ./start
 ```
-
-You will still need to open a new terminal and use `go run .` to actually run
-the new files.
 
 ## Leaderboard
 
