@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 )
 
 func partOne(input string) string {
@@ -24,6 +25,14 @@ func main() {
 	}
 
 	input := strings.Trim(string(inputBytes), "\n")
-	fmt.Printf("Part One Solution: %s\n", partOne(input))
-	fmt.Printf("Part Two Solution: %s\n", partTwo(input))
+
+	start1 := time.Now()
+	solve1 := partOne(input)
+	time1 := time.Now().Sub(start1)
+	fmt.Printf("Part One (%s): %s\n", time1, solve1)
+
+	start2 := time.Now()
+	solve2 := partTwo(input)
+	time2 := time.Now().Sub(start2)
+	fmt.Printf("Part Two (%s): %s\n", time2, solve2)
 }
