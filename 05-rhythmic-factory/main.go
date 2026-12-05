@@ -69,6 +69,14 @@ func pressButton(display int, button string) int {
 	}
 }
 
+func clampedPressButton(display int, button string) int {
+	result := pressButton(display, button)
+	if result > 9999 {
+		return display
+	}
+	return result
+}
+
 func partOne(input string) string {
 	buttons := strings.Split(input, " ")
 	resultSet := make(map[int]bool)
@@ -97,7 +105,30 @@ func partOne(input string) string {
 }
 
 func partTwo(input string) string {
-	return ""
+	buttons := strings.Split(input, " ")
+	resultSet := make(map[int]bool)
+	resultSet[0] = true
+	toCheck := []int{0}
+
+	for len(toCheck) > 0 {
+		display := toCheck[0]
+		toCheck = toCheck[1:]
+
+		for _, button := range buttons {
+			result := clampedPressButton(display, button)
+			if !resultSet[result] {
+				resultSet[result] = true
+				toCheck = append(toCheck, result)
+			}
+		}
+	}
+
+	sum := 0
+	for result := range resultSet {
+		sum += result
+	}
+
+	return fmt.Sprintf("%d", sum)
 }
 
 func main() {
