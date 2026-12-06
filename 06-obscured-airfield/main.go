@@ -30,7 +30,7 @@ func parseConnectionMap(input string) map[string][]string {
 	return connections
 }
 
-func findStartEnd(connections map[string][]string) (string, string) {
+func findTopBottom(connections map[string][]string) ([]string, []string) {
 	idsByCount := make(map[int][]string)
 	countsById := make(map[string]int)
 
@@ -51,46 +51,36 @@ func findStartEnd(connections map[string][]string) (string, string) {
 	if len(idsByCount[3]) % 4 != 0 {
 		panic(fmt.Sprintf("Did not find four even edges: %d", len(idsByCount[3])))
 	}
-
-	width := len(idsByCount[3]) / 4 + 2
-	if width % 2 != 1 {
-		panic(fmt.Sprintf("Did not find a width with an exact middle: %d", width))
+	if len(idsByCount[3]) / 4 % 2 != 1 {
+		panic(fmt.Sprintf("Did not find a width with an exact middle: %d", len(idsByCount[3]) / 4))
 	}
 
-	var start, end string
 	traversed := make(map[string]bool)
-	distance := 0
+	top := []string{}
 	locId := idsByCount[2][0] // (0, 0)
 
 	// Find first edge space, i.e. (1, 0)
 	for _, connectedId := range connections[locId] {
 		if countsById[connectedId] == 3 {
 			traversed[locId] = true
-			distance += 1
+			top = append(top, locId)
 			locId = connectedId
 			break
 		}
 	}
 
-	if distance == 0 {
-		panic(fmt.Sprintf("Found no edge connected to corner: %s", locId))
-	}
-
 	// Walk first edge, i.e. (1...X, 0)
 	for countsById[locId] == 3 {
-		if distance == width / 2 {
-			start = locId
-		}
-
 		for _, connectedId := range connections[locId] {
 			if !traversed[connectedId] && countsById[connectedId] < 4 {
 				traversed[locId] = true
-				distance += 1
+				top = append(top, locId)
 				locId = connectedId
 				break
 			}
 		}
 	}
+	top = append(top, locId)
 
 	// Find first space on second edge, i.e. (X, 1)
 	// (Don't care about distance)
@@ -113,36 +103,33 @@ func findStartEnd(connections map[string][]string) (string, string) {
 		}
 	}
 
-	distance = 0
+	bottom := []string{}
 
 	// Find first space on third edge, i.e. (X-1, Y)
 	for _, connectedId := range connections[locId] {
 		if !traversed[connectedId] && countsById[connectedId] == 3 {
 			traversed[locId] = true
-			distance += 1
+			bottom = append(bottom, locId)
 			locId = connectedId
 			break
 		}
 	}
 
-	// Walk third edge to middle
+	// Walk third edge, i.e. (X-1...0, Y)
 	for countsById[locId] == 3 {
-		if distance == width / 2 {
-			end = locId
-			break
-		}
-
 		for _, connectedId := range connections[locId] {
 			if !traversed[connectedId] && countsById[connectedId] < 4 {
 				traversed[locId] = true
-				distance += 1
+				bottom = append(bottom, locId)
 				locId = connectedId
 				break
 			}
 		}
 	}
+	bottom = append(bottom, locId)
+	slices.Reverse(bottom)
 
-	return start, end
+	return top, bottom
 }
 
 func findPath(connections map[string][]string, start string, end string) []string {
@@ -195,23 +182,69 @@ func findPath(connections map[string][]string, start string, end string) []strin
 		path = append(path, next)
 	}
 
-	for i := 0; i < len(path) / 2; i += 1 {
-		temp := path[i]
-		path[i] = path[len(path) - 1 - i]
-		path[len(path) - 1 - i] = temp
+	slices.Reverse(path)
+	return path
+}
+
+func parseMatrix(input string) ([][]string, map[string][2]int) {
+	connections := parseConnectionMap(input)
+	top, bottom := findTopBottom(connections)
+	matrix := [][]string{}
+	coordinates := make(map[string][2]int)
+
+	for x, topCell := range top {
+		bottomCell := bottom[x]
+		column := findPath(connections, topCell, bottomCell)
+
+		for y, cell := range column {
+			coordinates[cell] = [2]int{x, y}
+
+			if (x == 0) {
+				matrix = append(matrix, []string{cell})
+			} else {
+				matrix[y] = append(matrix[y], cell)
+			}
+		}
 	}
 
-	return path
+	return matrix, coordinates
+}
+
+func rotateCoordinates(size, x, y int) (int, int) {
+	return size - 1 - y, x
 }
 
 func partOne(input string) string {
 	connections := parseConnectionMap(input)
-	start, end := findStartEnd(connections)
-	path := findPath(connections, start, end)
+	top, bottom := findTopBottom(connections)
+	path := findPath(connections, top[len(top) / 2], bottom[len(bottom) / 2])
 	return path[len(path) / 2]
 }
 
 func partTwo(input string) string {
+	fmt.Printf("\n")
+	matrix, coordinates := parseMatrix(input)
+	rotated := make(map[string][2]int)
+	ids := []string{"1", "2", "3", "2026"}
+
+	for _, id := range ids {
+		coords := coordinates[id]
+		rotated[id] = coords
+		fmt.Printf("%s: %d,%d\n", id, coords[0], coords[1])
+	}
+
+	for i := 0; i < 3; i += 1 {
+		fmt.Printf("\n")
+
+		for _, id := range ids {
+			coords := rotated[id]
+			x, y := rotateCoordinates(len(matrix), coords[0], coords[1])
+			rotated[id] = [2]int{x, y}
+			fmt.Printf("%s: %d,%d\n", id, x, y)
+		}
+	}
+
+	fmt.Printf("\n")
 	return ""
 }
 
